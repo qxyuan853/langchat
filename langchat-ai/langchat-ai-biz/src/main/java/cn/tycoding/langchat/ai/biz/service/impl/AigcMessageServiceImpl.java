@@ -62,6 +62,8 @@ public class AigcMessageServiceImpl extends ServiceImpl<AigcMessageMapper, AigcM
     public IPage<AigcConversation> conversationPages(AigcConversation data, QueryPage queryPage) {
         Page<AigcConversation> page = new Page<>(queryPage.getPage(), queryPage.getLimit());
         Page<AigcConversation> iPage = aigcConversationMapper.selectPage(page, Wrappers.<AigcConversation>lambdaQuery()
+                // Owner clause: only return the caller's own conversations (no cross-user enumeration).
+                .eq(!StrUtil.isBlank(data.getUserId()), AigcConversation::getUserId, data.getUserId())
                 .like(!StrUtil.isBlank(data.getTitle()), AigcConversation::getTitle, data.getTitle())
                 .orderByDesc(AigcConversation::getCreateTime));
 

@@ -57,6 +57,8 @@ public class AigcConversationController {
      */
     @GetMapping("/page")
     public R list(AigcConversation data, QueryPage queryPage) {
+        // Scope the page to the current user so it cannot enumerate other users' conversations.
+        data.setUserId(String.valueOf(AuthUtil.getUserId()));
         return R.ok(MybatisUtil.getData(aigcMessageService.conversationPages(data, queryPage)));
     }
 
@@ -100,7 +102,8 @@ public class AigcConversationController {
      */
     @GetMapping("/messages/{conversationId}")
     public R getMessages(@PathVariable String conversationId) {
-        List<AigcMessage> list = aigcMessageService.getMessages(conversationId);
+        // Use the owner-scoped overload so a user can only read messages in their own conversation.
+        List<AigcMessage> list = aigcMessageService.getMessages(conversationId, String.valueOf(AuthUtil.getUserId()));
         return R.ok(list);
     }
 
